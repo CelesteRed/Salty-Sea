@@ -5,6 +5,7 @@ import com.celestered.saltysea.fluid.SaltWater;
 import com.celestered.saltysea.fluid.SaltyStateAccess;
 import com.celestered.saltysea.registry.SaltyFluids;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import net.minecraft.world.level.block.Block;
@@ -59,11 +60,42 @@ public abstract class BlockStateBaseMixin implements SaltyStateAccess {
         return twin;
     }
 
+    /**
+     * A new state a block works out from the twin (shape update, rotation, mirroring) keeps the salt while it
+     * still holds water. Without this, a salty block set or moved where there is no salt water around (a
+     * command, a structure, a contraption) would come out fresh.
+     */
+    @ModifyReturnValue(method = {
+            "updateShape(Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+            "rotate(Lnet/minecraft/world/level/block/Rotation;)Lnet/minecraft/world/level/block/state/BlockState;",
+            "mirror(Lnet/minecraft/world/level/block/Mirror;)Lnet/minecraft/world/level/block/state/BlockState;"},
+            at = @At("RETURN"))
+    private BlockState saltysea$keepSalt(BlockState result) {
+        if (saltysea$salty && result != null && SaltLogging.holdsFreshWater(result)) {
+            return SaltLogging.salted(result);
+        }
+        return result;
+    }
+
     @Inject(method = "initCache", at = @At("TAIL"))
     private void saltysea$saltyFluid(CallbackInfo ci) {
         if (saltysea$salty && SaltyFluids.SALT_WATER.isBound() && SaltWater.isFresh(fluidState.getType())) {
             fluidState = SaltWater.saltStateFor(fluidState);
         }
+    }
+
+    /**
+     * Also on every read: ModernFix builds block state caches lazily and may fill in the fluid without running
+     * {@code initCache}. Keeps the salt in the cache field once worked out.
+     */
+    @ModifyReturnValue(method = "getFluidState", at = @At("RETURN"))
+    private FluidState saltysea$saltyFluidOnRead(FluidState fluid) {
+        if (!saltysea$salty || !SaltWater.isFresh(fluid.getType()) || !SaltyFluids.SALT_WATER.isBound()) {
+            return fluid;
+        }
+        FluidState salt = SaltWater.saltStateFor(fluid);
+        fluidState = salt;
+        return salt;
     }
 
     @Override
