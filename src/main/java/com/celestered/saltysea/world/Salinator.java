@@ -36,8 +36,11 @@ import net.minecraft.world.level.material.FluidState;
 public final class Salinator {
     private Salinator() {}
 
-    /** Bump when the rule changes so already-salted chunks are processed again. 2: waterlogged blocks too. */
-    public static final int RULE_VERSION = 2;
+    /**
+     * Bump when the rule changes so already-salted chunks are processed again. 2: waterlogged blocks too.
+     * 3: Hybrid Aquatic trenches are sea.
+     */
+    public static final int RULE_VERSION = 3;
     public static final int REVERTED = -1;
 
     @FunctionalInterface

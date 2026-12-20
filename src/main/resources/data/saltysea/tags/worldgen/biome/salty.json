@@ -27,6 +27,30 @@
     {
       "id": "hybrid_aquatic:tropical_deep_coral_reef",
       "required": false
+    },
+    {
+      "id": "#hapi:all_trenches",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:trench",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:lukewarm_trench",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:warm_trench",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:cold_trench",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:frozen_trench",
+      "required": false
     }
   ]
 }
