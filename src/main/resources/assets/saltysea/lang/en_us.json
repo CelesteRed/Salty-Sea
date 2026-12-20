@@ -1,0 +1,21 @@
+{
+  "fluid_type.saltysea.salt_water": "Salt Water",
+  "block.saltysea.salt_water": "Salt Water",
+  "item.saltysea.salt_water_bucket": "Salt Water Bucket",
+  "item.saltysea.salt_water_bucket.tooltip": "Undrinkable. Can't power or feed machines. Desalinate it first.",
+  "block.saltysea.evaporation_pan": "Evaporation Pan",
+  "item.saltysea.salt": "Salt (any)",
+  "item.saltysea.salt.tooltip": "Becomes a random salt item from another mod (Create: Food, Expanded Delight, ...)",
+  "tooltip.saltysea.salt_cured": "Salt-cured",
+  "message.saltysea.undrinkable": "Salt water isn't drinkable. Desalinate it first.",
+  "commands.saltysea.started": "Salty Sea: started %s",
+  "commands.saltysea.progress": "Salty Sea %s: %s%% (%s/%s chunks, %s blocks changed)",
+  "commands.saltysea.convert.done": "Salty Sea convert done: %s chunks checked, %s water blocks turned salty",
+  "commands.saltysea.revert.done": "Salty Sea revert done: %s chunks checked, %s salt water blocks turned fresh",
+  "commands.saltysea.scan.done": "Salty Sea scan of %1$s chunks. Above Y %4$s: %2$s fresh, %3$s salt. Below: %5$s fresh, %6$s salt.",
+  "commands.saltysea.status.none": "No Salty Sea jobs are running.",
+  "commands.saltysea.stop": "Stopped %s Salty Sea job(s).",
+  "jade.saltysea.pan_rate": "Evaporating %s mB/s",
+  "jade.saltysea.pan_paused": "Paused (needs sun, or heat below)",
+  "config.jade.plugin_saltysea.evaporation_pan": "Evaporation Pan"
+}

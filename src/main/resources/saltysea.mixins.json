@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.celestered.saltysea.mixin",
+  "plugin": "com.celestered.saltysea.SaltySeaMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BucketItemMixin",
+    "EntityWaterBridgeMixin",
+    "FlowingFluidMixin",
+    "OceanLifeMixin",
+    "SpawnPlacementsMixin",
+    "WaterFluidMixin",
+    "create.BasinRecipeMixin",
+    "create.FluidDrainingBehaviourMixin",
+    "create.OpenEndedPipeMixin",
+    "create.WaterWheelBlockEntityMixin",
+    "compat.BallastVentMixin",
+    "compat.DecompressionChamberMixin",
+    "compat.SpoilHelperMixin"
+  ],
+  "client": [
+    "client.CameraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

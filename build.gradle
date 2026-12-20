@@ -1,0 +1,111 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = 'salty-sea'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        // No Parchment: Mojang names with parameter numbers are enough for a small mod.
+        enabled = false
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// Other mods we compile against. None of them are bundled. Create is required at runtime;
+// every other mod is optional and its code only runs when that mod is loaded.
+// Coordinates are Modrinth project id : version id (see https://support.modrinth.com/en/articles/8801191-modrinth-maven).
+dependencies {
+    compileOnly 'maven.modrinth:LNytGWDc:UjX6dr61'   // Create 6.0.10+mc1.21.1
+    compileOnly 'maven.modrinth:FsHyEZFS:ATkEvOWh'   // Spoiled 6.3.0
+    compileOnly 'maven.modrinth:ge1sOdFH:mboAbksk'   // Tough As Nails 10.1.0.13
+    compileOnly 'maven.modrinth:mva5q4qZ:ZL3n46XL'   // Create Deep Seas (create_submarine) 3.4.8
+    compileOnly 'maven.modrinth:nvQzSEkH:eYz2YBGT'   // Jade 15.10.6
+    compileOnly 'maven.modrinth:T9PomCSv:fg9dTRz9'   // Sable 2.0.6 (Deep Seas ballast tanks implement a Sable interface)
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs.addAll(['-Xlint:-processing', '-Xmaxerrs', '300'])
+}
+
+jar {
+    from('LICENSE') { rename { "LICENSE_${mod_id}" } }
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : mod_authors
+        ])
+    }
+}

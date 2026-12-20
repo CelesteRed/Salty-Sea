@@ -1,0 +1,65 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "saltysea:block/evaporation_pan"
+      }
+    },
+    {
+      "when": {
+        "salt": "1"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_salt_1"
+      }
+    },
+    {
+      "when": {
+        "salt": "2"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_salt_2"
+      }
+    },
+    {
+      "when": {
+        "salt": "3"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_salt_3"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_fill_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_fill_2"
+      }
+    },
+    {
+      "when": {
+        "fill": "3"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_fill_3"
+      }
+    },
+    {
+      "when": {
+        "fill": "4"
+      },
+      "apply": {
+        "model": "saltysea:block/evaporation_pan_fill_4"
+      }
+    }
+  ]
+}

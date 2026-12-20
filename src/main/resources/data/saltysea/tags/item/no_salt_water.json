@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "toughasnails:empty_leather_canteen",
+      "required": false
+    },
+    {
+      "id": "toughasnails:empty_copper_canteen",
+      "required": false
+    },
+    {
+      "id": "toughasnails:empty_iron_canteen",
+      "required": false
+    },
+    {
+      "id": "toughasnails:empty_gold_canteen",
+      "required": false
+    },
+    {
+      "id": "toughasnails:empty_diamond_canteen",
+      "required": false
+    },
+    {
+      "id": "toughasnails:empty_netherite_canteen",
+      "required": false
+    },
+    {
+      "id": "herbalbrews:flask",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "textures": {
+    "salt": "minecraft:block/white_concrete_powder",
+    "particle": "minecraft:block/white_concrete_powder"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        3.5,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#salt"
+        },
+        "north": {
+          "texture": "#salt"
+        },
+        "south": {
+          "texture": "#salt"
+        },
+        "west": {
+          "texture": "#salt"
+        },
+        "east": {
+          "texture": "#salt"
+        }
+      }
+    }
+  ]
+}
