@@ -52,9 +52,18 @@ public class SaltWaterFluidType extends FluidType {
         return SaltySeaConfig.SOURCE_CONVERSION.get();
     }
 
-    /** Only concrete powder, and only if {@code concreteHardens} is on. Never farmland, sugar cane or sponges. */
+    /**
+     * Corals (they live in the sea), and concrete powder if {@code concreteHardens} is on. Never farmland,
+     * sugar cane or sponges.
+     */
     @Override
     public boolean canHydrate(FluidState state, BlockGetter getter, BlockPos pos, BlockState source, BlockPos sourcePos) {
+        if (source.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) || source.is(net.minecraft.tags.BlockTags.CORALS)
+                || source.is(net.minecraft.tags.BlockTags.WALL_CORALS)
+                || source.getBlock() instanceof net.minecraft.world.level.block.CoralBlock
+                || source.getBlock() instanceof net.minecraft.world.level.block.BaseCoralPlantTypeBlock) {
+            return true;
+        }
         return SaltySeaConfig.CONCRETE_HARDENS.get() && source.getBlock() instanceof ConcretePowderBlock;
     }
 

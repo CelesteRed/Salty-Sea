@@ -58,7 +58,7 @@ public final class ChunkJobs {
         /** Chunks worked on over all passes. */
         int total;
         long changed;
-        final long[] census = new long[4];
+        final long[] census = new long[6];
         @Nullable CommandSourceStack source;
         int lastReportedPercent = -1;
         long lastReportMillis = System.currentTimeMillis();
@@ -91,6 +91,30 @@ public final class ChunkJobs {
 
     private static final List<Job> JOBS = new ArrayList<>();
 
+    /** Convert (+1) and revert (-1) areas of the running jobs, readable from the chunk loading threads. */
+    private record Area(ResourceKey<Level> dimension, int chunkX, int chunkZ, long radiusChunks, int sign) {}
+    private static volatile List<Area> areas = List.of();
+
+    private static void updateAreas() {
+        List<Area> list = new ArrayList<>();
+        for (Job job : JOBS) {
+            if (job.mode == Mode.SCAN) continue;
+            list.add(new Area(job.dimension, job.centerX >> 4, job.centerZ >> 4, (job.radius >> 4) + 2, job.mode == Mode.CONVERT ? 1 : -1));
+        }
+        areas = List.copyOf(list);
+    }
+
+    /** +1 inside a running convert job, -1 inside a running revert job, 0 otherwise. Any thread. */
+    public static int jobAt(ResourceKey<Level> dimension, int chunkX, int chunkZ) {
+        for (Area area : areas) {
+            long dx = chunkX - area.chunkX(), dz = chunkZ - area.chunkZ();
+            if (area.dimension() == dimension && dx * dx + dz * dz <= area.radiusChunks() * area.radiusChunks()) {
+                return area.sign();
+            }
+        }
+        return 0;
+    }
+
     /** Chunks waiting to be worked on are held loaded (FULL, not ticking) by this ticket, like Chunky does. */
     private static final net.minecraft.server.level.TicketType<Long> TICKET =
             net.minecraft.server.level.TicketType.create("saltysea", Long::compare, 20 * 60);
@@ -107,6 +131,7 @@ public final class ChunkJobs {
         Job job = new Job(mode, level.dimension(), centerX, centerZ, radius, chunks, 0);
         job.source = source;
         JOBS.add(job);
+        updateAreas();
         save(level.getServer());
         return job;
     }
@@ -121,6 +146,7 @@ public final class ChunkJobs {
             }
         }
         JOBS.clear();
+        updateAreas();
         save(server);
         return n;
     }
@@ -140,11 +166,13 @@ public final class ChunkJobs {
             ServerLevel level = server.getLevel(job.dimension);
             if (level == null) {
                 it.remove();
+                updateAreas();
                 continue;
             }
             try {
                 if (runJob(job, level, deadline)) {
                     it.remove();
+                    updateAreas();
                     save(server);
                 }
             } catch (RuntimeException e) {
@@ -155,6 +183,7 @@ public final class ChunkJobs {
                     job.source.sendFailure(Component.literal("Salty Sea job failed and was stopped: " + e));
                 }
                 it.remove();
+                updateAreas();
                 save(server);
             }
             if (System.nanoTime() >= deadline) {
@@ -285,7 +314,8 @@ public final class ChunkJobs {
             message = Component.translatable("commands.saltysea.scan.done", job.chunks.length,
                     String.format(Locale.ROOT, "%,d", job.census[0]), String.format(Locale.ROOT, "%,d", job.census[1]),
                     deepY,
-                    String.format(Locale.ROOT, "%,d", job.census[2]), String.format(Locale.ROOT, "%,d", job.census[3]));
+                    String.format(Locale.ROOT, "%,d", job.census[2]), String.format(Locale.ROOT, "%,d", job.census[3]),
+                    String.format(Locale.ROOT, "%,d", job.census[4]), String.format(Locale.ROOT, "%,d", job.census[5]));
         } else if (finished) {
             message = Component.translatable("commands.saltysea." + job.mode.name().toLowerCase(Locale.ROOT) + ".done",
                     job.total, String.format(Locale.ROOT, "%,d", job.changed));
@@ -352,6 +382,7 @@ public final class ChunkJobs {
             JOBS.add(job);
             SaltySea.LOGGER.info("Salty Sea: resuming {}", job.describe());
         }
+        updateAreas();
         data.saved.clear();
     }
 
@@ -364,6 +395,7 @@ public final class ChunkJobs {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         JOBS.clear();
+        updateAreas();
     }
 
     private static void save(MinecraftServer server) {

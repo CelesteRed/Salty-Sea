@@ -37,6 +37,16 @@ public final class SaltySeaCommand {
                                                     IntegerArgumentType.getInteger(ctx, "z")))))));
         }
         root.then(Commands.literal("status").executes(ctx -> {
+            long loadChunks = com.celestered.saltysea.world.ChunkSalter.LOAD_CHUNKS.get();
+            long mainChunks = com.celestered.saltysea.world.ChunkSalter.MAIN_CHUNKS.get();
+            String loadAvg = String.format(Locale.ROOT, "%.2f", loadChunks == 0 ? 0 : com.celestered.saltysea.world.ChunkSalter.LOAD_NANOS.get() / 1e6 / loadChunks);
+            String mainAvg = String.format(Locale.ROOT, "%.2f", mainChunks == 0 ? 0 : com.celestered.saltysea.world.ChunkSalter.MAIN_NANOS.get() / 1e6 / mainChunks);
+            int[] backlog = com.celestered.saltysea.world.ChunkSalter.backlog(ctx.getSource().getLevel());
+            ctx.getSource().sendSuccess(() -> Component.translatable("commands.saltysea.status.loading",
+                    String.format(Locale.ROOT, "%,d", loadChunks),
+                    String.format(Locale.ROOT, "%,d", com.celestered.saltysea.world.ChunkSalter.LOAD_BLOCKS.get()), loadAvg), false);
+            ctx.getSource().sendSuccess(() -> Component.translatable("commands.saltysea.status.main",
+                    String.format(Locale.ROOT, "%,d", mainChunks), mainAvg, backlog[0], backlog[1], backlog[2], backlog[3]), false);
             if (ChunkJobs.jobs().isEmpty()) {
                 ctx.getSource().sendSuccess(() -> Component.translatable("commands.saltysea.status.none"), false);
             }

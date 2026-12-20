@@ -13,7 +13,8 @@ public class SaltySeaMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, String> REQUIRED_MOD = Map.of(
             "compat.SpoilHelperMixin", "spoiled",
             "compat.BallastVentMixin", "create_submarine",
-            "compat.DecompressionChamberMixin", "create_submarine");
+            "compat.DecompressionChamberMixin", "create_submarine",
+            "compat.FlowingFluidsUtilsMixin", "flowing_fluids");
 
     @Override
     public void onLoad(String mixinPackage) {}

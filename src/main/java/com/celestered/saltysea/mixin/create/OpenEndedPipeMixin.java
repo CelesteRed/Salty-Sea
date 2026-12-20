@@ -14,7 +14,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** An open pipe end drawing from a waterlogged block in the sea (or below the deep line) gets salt water. */
+/**
+ * An open pipe end drawing from a waterlogged block below the deep line gets salt water. (Salt-waterlogged
+ * blocks already hold salt water, so the pipe gets salt from them anyway.)
+ */
 @Mixin(OpenEndedPipe.class)
 public abstract class OpenEndedPipeMixin {
     @Shadow private Level world;

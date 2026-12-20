@@ -80,10 +80,10 @@ public final class SaltWater {
     }
 
     /**
-     * Whether water coming out of a waterlogged block here should count as salt water: the block touches
-     * salt water, or it sits in the deep-salt zone.
+     * Whether fresh water coming out of a waterlogged block here counts as salt water anyway: below the
+     * deep-salt line. (Blocks in the sea hold real salt water, see {@link SaltLogging}.)
      */
     public static boolean saltyContext(Level level, BlockPos pos) {
-        return saltNeighbours(level, pos) > 0 || isDeep(level, pos);
+        return isDeep(level, pos);
     }
 }

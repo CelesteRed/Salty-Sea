@@ -17,8 +17,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * "Counts as water" for ocean life, and only inside this list of vanilla classes: spawning of fish, squid,
- * dolphins, guardians, drowned and turtles, their AI and pathing, floating items and XP, fishing, conduits and
- * boats. Machines, bottles, kelp, farmland and recipes are not in the list, so they keep refusing salt water.
+ * dolphins, guardians, drowned and turtles, their AI and pathing, floating items and XP, fishing, conduits,
+ * boats, and sea plants (kelp, seagrass, sea pickles, coral, bubble columns), which can be placed and grow in
+ * salt water and then hold salt water ({@code SaltLogging}). Machines, bottles, farmland and recipes are not
+ * in the list, so they keep refusing salt water.
  */
 @Mixin(targets = {
         "net.minecraft.world.entity.animal.WaterAnimal",
@@ -49,7 +51,14 @@ import org.spongepowered.asm.mixin.injection.At;
         "net.minecraft.world.entity.projectile.FishingHook",
         "net.minecraft.world.entity.vehicle.Boat",
         "net.minecraft.world.level.block.SpreadingSnowyDirtBlock",
-        "net.minecraft.world.level.block.entity.ConduitBlockEntity"
+        "net.minecraft.world.level.block.entity.ConduitBlockEntity",
+        "net.minecraft.world.level.block.KelpBlock",
+        "net.minecraft.world.level.block.SeagrassBlock",
+        "net.minecraft.world.level.block.TallSeagrassBlock",
+        "net.minecraft.world.level.block.DoublePlantBlock",
+        "net.minecraft.world.level.block.SeaPickleBlock",
+        "net.minecraft.world.level.block.BaseCoralPlantTypeBlock",
+        "net.minecraft.world.level.block.BubbleColumnBlock"
 })
 public abstract class OceanLifeMixin {
 

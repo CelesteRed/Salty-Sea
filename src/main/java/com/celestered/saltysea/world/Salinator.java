@@ -1,6 +1,7 @@
 package com.celestered.saltysea.world;
 
 import com.celestered.saltysea.SaltySeaConfig;
+import com.celestered.saltysea.fluid.SaltLogging;
 import com.celestered.saltysea.fluid.SaltWater;
 import com.celestered.saltysea.registry.SaltyFluids;
 import com.celestered.saltysea.registry.SaltyTags;
@@ -25,17 +26,18 @@ import net.minecraft.world.level.material.FluidState;
  *   <li><b>Ocean pass.</b> Columns in {@code #saltysea:salty} biomes (outside fresh zones) that hold open sea,
  *       a water column at least {@code minSeedDepth} deep reaching up to sea level, seed a flood fill. It
  *       converts {@code minecraft:water} connected to them, inside the chunk, at or below sea level, without
- *       entering {@code #saltysea:always_fresh} biomes or fresh zones. Kelp, seagrass and waterlogged blocks
- *       carry the fill but stay as they are. A pond or moat not connected to the sea is never reached.</li>
- *   <li><b>Deep pass.</b> Every {@code minecraft:water} block below the deep-salt line becomes salt water.</li>
+ *       entering {@code #saltysea:always_fresh} biomes or fresh zones. Kelp, seagrass, coral, bubble columns
+ *       and waterlogged blocks it reaches hold salt water from then on ({@link SaltLogging}). A pond or moat
+ *       not connected to the sea is never reached.</li>
+ *   <li><b>Deep pass.</b> Every water block and water-holding block below the deep-salt line turns salt.</li>
  * </ol>
  * Fluid levels are kept: a flowing water block of level 5 becomes flowing salt water of level 5.
  */
 public final class Salinator {
     private Salinator() {}
 
-    /** Bump when the rule changes so already-salted chunks are processed again. */
-    public static final int RULE_VERSION = 1;
+    /** Bump when the rule changes so already-salted chunks are processed again. 2: waterlogged blocks too. */
+    public static final int RULE_VERSION = 2;
     public static final int REVERTED = -1;
 
     @FunctionalInterface
@@ -132,8 +134,9 @@ public final class Salinator {
                     // Straight down only.
                     for (int y = topY; y >= minY; y--) {
                         BlockState state = chunk.getBlockState(pos.set(x, y, z));
-                        if (state.is(Blocks.WATER)) {
-                            writer.set(pos.immutable(), SaltWater.saltBlockFor(state));
+                        BlockState salted = saltedOrNull(state);
+                        if (salted != null) {
+                            writer.set(pos.immutable(), salted);
                             changed++;
                             borders |= borderBits(lx, lz);
                         } else if (!isSeaWater(state) && !isIce(state)) {
@@ -173,8 +176,9 @@ public final class Salinator {
             int lx = index & 15, lz = (index >> 4) & 15, ly = index >> 8;
             int x = baseX + lx, y = minY + ly, z = baseZ + lz;
             BlockState state = chunk.getBlockState(pos.set(x, y, z));
-            if (state.is(Blocks.WATER)) {
-                writer.set(pos.immutable(), SaltWater.saltBlockFor(state));
+            BlockState salted = saltedOrNull(state);
+            if (salted != null) {
+                writer.set(pos.immutable(), salted);
                 changed++;
                 borders |= borderBits(lx, lz);
             }
@@ -204,6 +208,21 @@ public final class Salinator {
 
     private static int index(int lx, int ly, int lz) {
         return lx | (lz << 4) | (ly << 8);
+    }
+
+    /** The salt version of fresh water or a fresh-water-holding block; null if there is nothing to salt. */
+    static BlockState saltedOrNull(BlockState state) {
+        if (state.is(Blocks.WATER)) {
+            return SaltWater.saltBlockFor(state);
+        }
+        if (SaltLogging.holdsFreshWater(state)) {
+            return SaltLogging.salted(state);
+        }
+        return null;
+    }
+
+    private static boolean hasFreshToSalt(BlockState state) {
+        return state.is(Blocks.WATER) || SaltLogging.holdsFreshWater(state);
     }
 
     /** Fresh or salt water in any form: water blocks, kelp, seagrass, waterlogged blocks, bubble columns. */
@@ -265,14 +284,14 @@ public final class Salinator {
             int sectionMinY = chunk.getSectionYFromSectionIndex(i) << 4;
             if (sectionMinY >= deepY) break;
             LevelChunkSection section = sections[i];
-            if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> state.is(Blocks.WATER))) continue;
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(Salinator::hasFreshToSalt)) continue;
             int maxLy = Math.min(15, deepY - 1 - sectionMinY);
             for (int ly = 0; ly <= maxLy; ly++) {
                 for (int lz = 0; lz < 16; lz++) {
                     for (int lx = 0; lx < 16; lx++) {
-                        BlockState state = section.getBlockState(lx, ly, lz);
-                        if (state.is(Blocks.WATER)) {
-                            writer.set(pos.set(baseX + lx, sectionMinY + ly, baseZ + lz).immutable(), SaltWater.saltBlockFor(state));
+                        BlockState salted = saltedOrNull(section.getBlockState(lx, ly, lz));
+                        if (salted != null) {
+                            writer.set(pos.set(baseX + lx, sectionMinY + ly, baseZ + lz).immutable(), salted);
                             changed++;
                         }
                     }
@@ -282,9 +301,67 @@ public final class Salinator {
         return changed;
     }
 
+    // ---------------------------------------------------------------- touch-up of new chunks
+
+    /**
+     * For a chunk that was just generated (and salted by worldgen): plants and waterlogged blocks that a
+     * neighbour's decoration put into the salt sea afterwards, and water it put below the deep line. Only
+     * sections that hold such blocks are looked at, so this is cheap.
+     *
+     * @return blocks changed
+     */
+    public static int touchUp(ChunkAccess chunk, int seaLevel, boolean deep, int deepY, Writer writer) {
+        int changed = 0;
+        LevelChunkSection[] sections = chunk.getSections();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos near = new BlockPos.MutableBlockPos();
+        int baseX = chunk.getPos().getMinBlockX();
+        int baseZ = chunk.getPos().getMinBlockZ();
+        for (int i = 0; i < sections.length; i++) {
+            LevelChunkSection section = sections[i];
+            int sectionMinY = chunk.getSectionYFromSectionIndex(i) << 4;
+            boolean deepSection = deep && sectionMinY < deepY;
+            if (section == null || section.hasOnlyAir() || (sectionMinY >= seaLevel && !deepSection)) continue;
+            if (!section.maybeHas(s -> SaltLogging.holdsFreshWater(s) || (deepSection && s.is(Blocks.WATER)))) continue;
+            // A couple of rounds, so a kelp column salts from the bottom up even where only its base touches salt.
+            for (int round = 0; round < 3; round++) {
+                int before = changed;
+                for (int ly = 0; ly < 16; ly++) {
+                    int y = sectionMinY + ly;
+                    boolean isDeep = deep && y < deepY;
+                    if (y >= seaLevel && !isDeep) break;
+                    for (int lz = 0; lz < 16; lz++) {
+                        for (int lx = 0; lx < 16; lx++) {
+                            BlockState state = section.getBlockState(lx, ly, lz);
+                            boolean logged = SaltLogging.holdsFreshWater(state);
+                            if (!logged && !(isDeep && state.is(Blocks.WATER))) continue;
+                            pos.set(baseX + lx, y, baseZ + lz);
+                            if (!isDeep && !touchesSalt(chunk, pos, near)) continue;
+                            writer.set(pos.immutable(), saltedOrNull(state));
+                            changed++;
+                        }
+                    }
+                }
+                if (changed == before) break;
+            }
+        }
+        return changed;
+    }
+
+    private static boolean touchesSalt(ChunkAccess chunk, BlockPos pos, BlockPos.MutableBlockPos near) {
+        int minX = chunk.getPos().getMinBlockX(), minZ = chunk.getPos().getMinBlockZ();
+        for (int d = 0; d < 6; d++) {
+            near.set(pos.getX() + DX[d], pos.getY() + DY[d], pos.getZ() + DZ[d]);
+            if (near.getX() < minX || near.getX() > minX + 15 || near.getZ() < minZ || near.getZ() > minZ + 15) continue;
+            if (near.getY() < chunk.getMinBuildHeight() || near.getY() >= chunk.getMaxBuildHeight()) continue;
+            if (SaltWater.isSalt(chunk.getBlockState(near).getFluidState())) return true;
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- revert and census
 
-    /** Turns every salt water block in the chunk back into fresh water. */
+    /** Turns every salt water block in the chunk back into fresh water, and salt-waterlogged blocks back to water. */
     public static int revert(ChunkAccess chunk, Writer writer) {
         int changed = 0;
         LevelChunkSection[] sections = chunk.getSections();
@@ -293,14 +370,16 @@ public final class Salinator {
         int baseZ = chunk.getPos().getMinBlockZ();
         for (int i = 0; i < sections.length; i++) {
             LevelChunkSection section = sections[i];
-            if (section == null || section.hasOnlyAir() || !section.maybeHas(SaltWater::isSaltBlock)) continue;
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(s -> SaltWater.isSaltBlock(s) || SaltLogging.isSalty(s))) continue;
             int sectionMinY = chunk.getSectionYFromSectionIndex(i) << 4;
             for (int ly = 0; ly < 16; ly++) {
                 for (int lz = 0; lz < 16; lz++) {
                     for (int lx = 0; lx < 16; lx++) {
                         BlockState state = section.getBlockState(lx, ly, lz);
-                        if (SaltWater.isSaltBlock(state)) {
-                            writer.set(pos.set(baseX + lx, sectionMinY + ly, baseZ + lz).immutable(), SaltWater.freshBlockFor(state));
+                        BlockState fresh = SaltWater.isSaltBlock(state) ? SaltWater.freshBlockFor(state)
+                                : SaltLogging.isSalty(state) ? SaltLogging.unsalted(state) : null;
+                        if (fresh != null) {
+                            writer.set(pos.set(baseX + lx, sectionMinY + ly, baseZ + lz).immutable(), fresh);
                             changed++;
                         }
                     }
@@ -310,7 +389,10 @@ public final class Salinator {
         return changed;
     }
 
-    /** Water block counts: [fresh above, salt above, fresh below, salt below] the deep line (section-aligned). */
+    /**
+     * Counts, split at the deep line (section-aligned): [fresh above, salt above, fresh below, salt below]
+     * water blocks, then [fresh, salt] water-holding blocks (waterlogged, kelp, seagrass) anywhere.
+     */
     public static void census(ChunkAccess chunk, int deepY, long[] out) {
         LevelChunkSection[] sections = chunk.getSections();
         for (int i = 0; i < sections.length; i++) {
@@ -321,6 +403,8 @@ public final class Salinator {
             section.getStates().count((state, count) -> {
                 if (state.is(Blocks.WATER)) out[base] += count;
                 else if (state.is(SaltyFluids.SALT_WATER_BLOCK.get())) out[base + 1] += count;
+                else if (SaltLogging.holdsFreshWater(state)) out[4] += count;
+                else if (SaltLogging.holdsSaltWater(state)) out[5] += count;
             });
         }
     }

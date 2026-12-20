@@ -37,6 +37,9 @@ public class SalinateFeature extends Feature<NoneFeatureConfiguration> {
         Salinator.Settings settings = new Salinator.Settings(
                 context.chunkGenerator().getSeaLevel(), ocean, deep, SaltySeaConfig.DEEP_SALT_Y.get(),
                 1, SaltySeaConfig.FLOOD_FILL_COAST.get(), SaltySeaConfig.freshZones());
-        return Salinator.salt(chunk, settings, (pos, state) -> level.setBlock(pos, state, 2)).changed() > 0;
+        boolean changed = Salinator.salt(chunk, settings, (pos, state) -> level.setBlock(pos, state, 2)).changed() > 0;
+        // Done: the chunk carries this into the world, so it is never converted again when it loads.
+        chunk.setData(com.celestered.saltysea.registry.SaltyContent.SALTED, Salinator.RULE_VERSION);
+        return changed;
     }
 }

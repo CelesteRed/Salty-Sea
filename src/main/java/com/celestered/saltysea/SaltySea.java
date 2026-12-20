@@ -71,6 +71,18 @@ public final class SaltySea {
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(SaltFluidRules::register);
+        event.enqueueWork(() -> {
+            int blocks = 0, states = 0, total = 0;
+            for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                int n = block.getStateDefinition().getPossibleStates().size();
+                total += n;
+                if (block.getStateDefinition().getProperties().contains(com.celestered.saltysea.fluid.SaltLogging.SALTY)) {
+                    blocks++;
+                    states += n / 2;
+                }
+            }
+            LOGGER.info("Salty Sea: {} blocks can hold salt water ({} extra block states, {} block states in total)", blocks, states, total);
+        });
     }
 
     private static void creativeTabs(BuildCreativeModeTabContentsEvent event) {

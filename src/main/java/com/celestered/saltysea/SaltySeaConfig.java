@@ -52,7 +52,8 @@ public final class SaltySeaConfig {
     public static final ModConfigSpec.BooleanValue DEEP_RUNTIME;
     // [retrofit]
     public static final ModConfigSpec.BooleanValue CONVERT_ON_LOAD;
-    public static final ModConfigSpec.IntValue CHUNKS_PER_TICK;
+    public static final ModConfigSpec.IntValue MILLIS_PER_TICK;
+    public static final ModConfigSpec.IntValue UNTOUCHED_TICKS;
     public static final ModConfigSpec.IntValue MIN_OPEN_SEA_DEPTH;
     public static final ModConfigSpec.IntValue CONVERT_COMMAND_MS_PER_TICK;
 
@@ -131,11 +132,19 @@ public final class SaltySeaConfig {
         b.pop();
 
         b.comment("Worlds that existed before Salty Sea was installed.").push("retrofit");
-        CONVERT_ON_LOAD = b.comment("Salt each chunk's sea (and its water below deepSaltY) the first time it loads. Ponds and moats not connected to the open sea stay fresh.")
+        CONVERT_ON_LOAD = b.comment("Salt each chunk's sea (and its water below deepSaltY) the first time it loads.",
+                        "This happens while the chunk is read from disk, before any player sees it, on the chunk loading threads",
+                        "(with C2ME, off the main server thread). Ponds and moats not connected to the open sea stay fresh.")
                 .define("convertOnLoad", true);
-        CHUNKS_PER_TICK = b.comment("Most chunks converted per server tick by convertOnLoad.")
-                .defineInRange("chunksPerTick", 4, 1, 256);
-        MIN_OPEN_SEA_DEPTH = b.comment("A column only starts a conversion if it holds at least this many blocks of water reaching up to sea level.")
+        UNTOUCHED_TICKS = b.comment("A chunk where players have spent less than this many ticks in total (its InhabitedTime) counts as untouched:",
+                        "nobody can have built there, so it is salted exactly the way a newly generated chunk is, as if it had been",
+                        "regenerated. Other chunks get the careful rule (minOpenSeaDepth, then spreading from the salty sea next to them).",
+                        "0 = treat every chunk as possibly built on.")
+                .defineInRange("untouchedTicks", 1200, 0, Integer.MAX_VALUE);
+        MILLIS_PER_TICK = b.comment("Milliseconds per server tick the main thread may spend on the follow-up work: spreading salt into the shallow",
+                        "coasts of visited chunks, and touching up newly generated chunks.")
+                .defineInRange("millisPerTick", 3, 1, 50);
+        MIN_OPEN_SEA_DEPTH = b.comment("In visited chunks, a column only starts a conversion if it holds at least this many blocks of water reaching up to sea level.")
                 .defineInRange("minOpenSeaDepth", 3, 1, 64);
         CONVERT_COMMAND_MS_PER_TICK = b.comment("Milliseconds per tick that /saltysea convert, revert and scan may spend.")
                 .defineInRange("commandMillisPerTick", 25, 1, 1000);

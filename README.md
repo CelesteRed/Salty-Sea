@@ -25,7 +25,9 @@ Requires **NeoForge 21.1** and **Create 6.0**. Install it on both the server and
 
 **It never freezes.** Frozen oceans keep the ice they generated with, but no new ice forms on salt water.
 
-**Fresh water mixing into the sea turns salty** (when at least 3 of its 6 neighbours are salt water), so breaking kelp in the ocean doesn't leave you fresh water. Bucketing a waterlogged coral fan or shipwreck stair in the sea gives salt water.
+**Salt water waterlogs blocks like water does.** Everything that can hold water (stairs, slabs, fences, coral, sea pickles, kelp, seagrass, bubble columns, and any modded waterloggable block) can hold salt water instead. Kelp, seagrass and coral in the sea hold salt water. A salt water bucket waterlogs a slab with salt water, bucketing it gives salt water back, breaking it leaves salt water, and kelp grows on in salt water. Coral lives in salt water. Under the hood, each such block gets one more block state property, `salty`.
+
+**Fresh water mixing into the sea turns salty** (when at least 3 of its 6 neighbours are salt water).
 
 ## Desalination
 
@@ -44,8 +46,11 @@ Salt water is the only thing that turns into fresh water, and only through the b
 ## Existing worlds
 
 You can add Salty Sea to a world that already exists.
-- **Automatically:** each chunk's sea turns salty the first time it loads after the update, a few chunks per tick. Water below Y 0 turns salty everywhere. Ponds, moats and farms above Y 0 that aren't connected to the open sea stay fresh.
-- **Up front:** `/saltysea convert <radius>` does every generated chunk in the radius (from the region files, like Chunky) without lag spikes. It resumes after a restart.
+- **Automatically:** each chunk's sea turns salty the moment it is read from disk, before any player sees it. That happens on the chunk loading threads (off the main server thread with C2ME) and sends nothing extra to players, so it doesn't cost TPS. Water below Y 0 turns salty everywhere. Ponds, moats and farms above Y 0 that aren't connected to the open sea stay fresh.
+  - **Untouched chunks** (players have spent less than a minute near them, `untouchedTicks`) can't hold builds, so they're salted exactly as if they had been generated with Salty Sea: the same result as deleting and regenerating them, without the cost of regenerating.
+  - **Visited chunks** get a careful rule (only open sea at least `minOpenSeaDepth` deep starts the salt), then the salty sea next to them spreads into their shallow coast. That part runs on the main thread, within `millisPerTick` (3 ms) per tick.
+  - **New chunks** come out of worldgen salty and are never converted again.
+- **Up front:** `/saltysea convert <radius>` loads every generated chunk in the radius (from the region files, like Chunky), which salts it as above. It resumes after a restart.
 
 What players should know before the update: anything running on sea water (water wheels in the sea, pumps feeding boilers from the sea) stops working once that chunk turns salty, and so does anything using water below Y 0.
 
@@ -72,7 +77,7 @@ All need permission level 2 and work in the dimension you run them in (`/execute
 | `[pan]` | speed, salt per bucket, heat multiplier, sky and rain rules |
 | `[curing]` | saturation and spoil-time multipliers, thirst cost |
 | `[deep]` | `deepSaltY` (0), `deepSaltDimensions`, `runtime` |
-| `[retrofit]` | `convertOnLoad`, `chunksPerTick`, `minOpenSeaDepth`, `commandMillisPerTick` |
+| `[retrofit]` | `convertOnLoad`, `untouchedTicks`, `millisPerTick`, `minOpenSeaDepth`, `commandMillisPerTick` |
 
 `config/saltysea-client.toml`: `tintColor`, `tintStrength`.
 

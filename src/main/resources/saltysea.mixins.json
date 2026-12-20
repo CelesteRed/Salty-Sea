@@ -5,11 +5,18 @@
   "plugin": "com.celestered.saltysea.SaltySeaMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BlockMixin",
+    "BlockStateBaseMixin",
     "BucketItemMixin",
+    "DoublePlantBlockMixin",
     "EntityWaterBridgeMixin",
     "FlowingFluidMixin",
+    "LevelChunkMixin",
     "OceanLifeMixin",
+    "ServerLevelMixin",
     "SpawnPlacementsMixin",
+    "StateDefinitionBuilderAccessor",
+    "WallBlockMixin",
     "WaterFluidMixin",
     "create.BasinRecipeMixin",
     "create.FluidDrainingBehaviourMixin",
@@ -17,7 +24,8 @@
     "create.WaterWheelBlockEntityMixin",
     "compat.BallastVentMixin",
     "compat.DecompressionChamberMixin",
-    "compat.SpoilHelperMixin"
+    "compat.SpoilHelperMixin",
+    "compat.FlowingFluidsUtilsMixin"
   ],
   "client": [
     "client.CameraMixin"

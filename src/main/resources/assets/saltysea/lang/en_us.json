@@ -12,10 +12,12 @@
   "commands.saltysea.progress": "Salty Sea %s: %s%% (%s/%s chunks, %s blocks changed)",
   "commands.saltysea.convert.done": "Salty Sea convert done: %s chunks checked, %s water blocks turned salty",
   "commands.saltysea.revert.done": "Salty Sea revert done: %s chunks checked, %s salt water blocks turned fresh",
-  "commands.saltysea.scan.done": "Salty Sea scan of %1$s chunks. Above Y %4$s: %2$s fresh, %3$s salt. Below: %5$s fresh, %6$s salt.",
+  "commands.saltysea.scan.done": "Salty Sea scan of %1$s chunks. Above Y %4$s: %2$s fresh, %3$s salt. Below: %5$s fresh, %6$s salt. Waterlogged blocks, kelp and seagrass: %7$s fresh, %8$s salt.",
   "commands.saltysea.status.none": "No Salty Sea jobs are running.",
   "commands.saltysea.stop": "Stopped %s Salty Sea job(s).",
   "jade.saltysea.pan_rate": "Evaporating %s mB/s",
   "jade.saltysea.pan_paused": "Paused (needs sun, or heat below)",
-  "config.jade.plugin_saltysea.evaporation_pan": "Evaporation Pan"
+  "config.jade.plugin_saltysea.evaporation_pan": "Evaporation Pan",
+  "commands.saltysea.status.loading": "Salted while loading: %s chunks, %s blocks, %s ms per chunk on average (on the chunk loading threads).",
+  "commands.saltysea.status.main": "Main-thread follow-up: %s chunks, %s ms per chunk on average. Waiting here: %s to salt, %s to touch up, %s to reseed, %s remembered for when they load."
 }
