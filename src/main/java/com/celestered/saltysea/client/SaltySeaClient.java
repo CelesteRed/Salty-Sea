@@ -21,6 +21,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.model.DynamicFluidContainerModel;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -40,6 +41,7 @@ public final class SaltySeaClient {
         modBus.addListener(SaltySeaClient::registerExtensions);
         modBus.addListener(SaltySeaClient::clientSetup);
         modBus.addListener(SaltySeaClient::blockColors);
+        modBus.addListener(SaltySeaClient::itemColors);
         NeoForge.EVENT_BUS.addListener(SaltySeaClient::tooltip);
     }
 
@@ -73,6 +75,11 @@ public final class SaltySeaClient {
         // The Evaporation Pan's brine surface.
         event.register((state, getter, pos, tintIndex) -> tintIndex == 0 ? SaltySeaClientConfig.tint(waterColorAt(getter, pos)) : -1,
                 SaltyContent.EVAPORATION_PAN.get());
+    }
+
+    private static void itemColors(RegisterColorHandlersEvent.Item event) {
+        // Tints the fluid layer of the bucket model (neoforge:fluid_container); without it the bucket looks empty.
+        event.register(new DynamicFluidContainerModel.Colors(), SaltyFluids.SALT_WATER_BUCKET.get());
     }
 
     private static void tooltip(ItemTooltipEvent event) {
