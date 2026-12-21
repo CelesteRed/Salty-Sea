@@ -10,11 +10,22 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /** Skips the compat mixins for mods that aren't installed. */
 public class SaltySeaMixinPlugin implements IMixinConfigPlugin {
-    private static final Map<String, String> REQUIRED_MOD = Map.of(
-            "compat.SpoilHelperMixin", "spoiled",
-            "compat.BallastVentMixin", "create_submarine",
-            "compat.DecompressionChamberMixin", "create_submarine",
-            "compat.FlowingFluidsUtilsMixin", "flowing_fluids");
+    private static final Map<String, String> REQUIRED_MOD = Map.ofEntries(
+            Map.entry("compat.SpoilHelperMixin", "spoiled"),
+            Map.entry("compat.BallastVentMixin", "create_submarine"),
+            Map.entry("compat.DecompressionChamberMixin", "create_submarine"),
+            Map.entry("compat.FlowingFluidsUtilsMixin", "flowing_fluids"),
+            Map.entry("compat.TideWaterMixin", "tide"),
+            Map.entry("compat.TideSaltwaterConditionMixin", "tide"),
+            Map.entry("compat.TideFreshwaterConditionMixin", "tide"),
+            Map.entry("compat.HybridAquaticWaterMixin", "hybrid_aquatic"),
+            Map.entry("client.HybridAquaticParticleMixin", "hybrid_aquatic"),
+            Map.entry("compat.AlexsMobsWaterMixin", "alexsmobs"),
+            Map.entry("compat.AlexsCavesWaterMixin", "alexscaves"),
+            Map.entry("client.AlexsCavesParticleMixin", "alexscaves"),
+            Map.entry("compat.CrittersWaterMixin", "crittersandcompanions"),
+            Map.entry("client.SodiumLevelSliceMixin", "sodium"),
+            Map.entry("client.SodiumColorProviderRegistryMixin", "sodium"));
 
     @Override
     public void onLoad(String mixinPackage) {}

@@ -1,0 +1,33 @@
+{
+  "values": [
+    "minecraft:turtle_helmet",
+    {
+      "id": "create:copper_diving_helmet",
+      "required": false
+    },
+    {
+      "id": "create:netherite_diving_helmet",
+      "required": false
+    },
+    {
+      "id": "alexscaves:diving_helmet",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:diving_helmet",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:glowing_diving_helmet",
+      "required": false
+    },
+    {
+      "id": "hybrid_aquatic:reinforced_diving_helmet",
+      "required": false
+    },
+    {
+      "id": "create_submarine:pressure_goggles",
+      "required": false
+    }
+  ]
+}

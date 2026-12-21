@@ -19,5 +19,8 @@
   "jade.saltysea.pan_paused": "Paused (needs sun, or heat below)",
   "config.jade.plugin_saltysea.evaporation_pan": "Evaporation Pan",
   "commands.saltysea.status.loading": "Salted while loading: %s chunks, %s blocks, %s ms per chunk on average (on the chunk loading threads).",
-  "commands.saltysea.status.main": "Main-thread follow-up: %s chunks, %s ms per chunk on average. Waiting here: %s to salt, %s to touch up, %s to reseed, %s remembered for when they load."
+  "commands.saltysea.status.main": "Main-thread follow-up: %s chunks, %s ms per chunk on average. Waiting here: %s to salt, %s to touch up, %s to reseed, %s remembered for when they load.",
+  "death.attack.saltysea.salt_water": "%1$s was pickled by the sea",
+  "death.attack.saltysea.salt_water.player": "%1$s was pickled by the sea while fighting %2$s",
+  "tag.item.saltysea.protects_eyes": "Keeps Salt Out of Your Eyes"
 }

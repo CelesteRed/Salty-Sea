@@ -34,6 +34,12 @@ public final class SaltySeaConfig {
     public static final ModConfigSpec.BooleanValue DEEP_SEAS_COMPAT;
     // [drinking]
     public static final ModConfigSpec.BooleanValue DRINK_MESSAGE;
+    // [swimming]
+    public static final ModConfigSpec.DoubleValue SWIM_AIR_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue SWIM_DAMAGE_PER_SECOND;
+    public static final ModConfigSpec.BooleanValue SWIM_BLINDNESS;
+    public static final ModConfigSpec.BooleanValue SWIM_MERLINGS_AFFECTED;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SWIM_MERLING_ORIGINS;
     // [pan]
     public static final ModConfigSpec.IntValue PAN_TICKS_PER_BUCKET;
     public static final ModConfigSpec.IntValue PAN_SALT_PER_BUCKET;
@@ -94,6 +100,21 @@ public final class SaltySeaConfig {
         b.push("drinking");
         DRINK_MESSAGE = b.comment("Show \"Salt water isn't drinkable\" when someone tries to fill a bottle, canteen or flask from salt water. Drinking it is always impossible.")
                 .define("message", true);
+        b.pop();
+
+        b.comment("What swimming in salt water does to players. Creative and spectator players are never affected.").push("swimming");
+        SWIM_AIR_MULTIPLIER = b.comment("Players run out of air this many times faster with their head in salt water (1 = like water).",
+                        "Respiration, Water Breathing and conduits still work.")
+                .defineInRange("airLossMultiplier", 2.0D, 1.0D, 10.0D);
+        SWIM_DAMAGE_PER_SECOND = b.comment("Damage per second while in salt water (0 = off).")
+                .defineInRange("damagePerSecond", 0.0D, 0.0D, 20.0D);
+        SWIM_BLINDNESS = b.comment("Blindness while the head is in salt water: the salt burns your eyes.",
+                        "A helmet in #saltysea:protects_eyes keeps it out (diving helmets, pressure goggles, turtle shell).")
+                .define("blindness", true);
+        SWIM_MERLINGS_AFFECTED = b.comment("Merlings (Origins) get these effects too.")
+                .define("merlingsAffected", false);
+        SWIM_MERLING_ORIGINS = b.comment("Origins that count as Merlings for merlingsAffected.")
+                .defineListAllowEmpty("merlingOrigins", List.of("origins:merling"), () -> "origins:merling", SaltySeaConfig::isId);
         b.pop();
 
         b.comment("Evaporation Pan: early-game salt from salt water, no fresh water.").push("pan");

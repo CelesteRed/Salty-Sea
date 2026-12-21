@@ -44,6 +44,7 @@ public final class SaltySea {
         NeoForge.EVENT_BUS.register(ChunkJobs.class);
         NeoForge.EVENT_BUS.addListener(SaltySeaCommand::register);
         NeoForge.EVENT_BUS.register(DrinkingRules.class);
+        NeoForge.EVENT_BUS.register(com.celestered.saltysea.player.SaltSwimming.class);
         NeoForge.EVENT_BUS.register(CreateCompat.class);
         if (ModList.get().isLoaded("toughasnails")) {
             NeoForge.EVENT_BUS.register(ToughAsNailsCompat.class);

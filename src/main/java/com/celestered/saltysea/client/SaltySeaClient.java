@@ -45,8 +45,9 @@ public final class SaltySeaClient {
         NeoForge.EVENT_BUS.addListener(SaltySeaClient::tooltip);
     }
 
-    private static int waterColorAt(BlockAndTintGetter getter, BlockPos pos) {
-        return getter == null || pos == null ? DEFAULT_WATER : BiomeColors.getAverageWaterColor(getter, pos);
+    /** The biome's plain water colour, without the salt blend {@code BiomeColorsMixin} adds. */
+    private static int rawWaterColorAt(BlockAndTintGetter getter, BlockPos pos) {
+        return getter == null || pos == null ? DEFAULT_WATER : getter.getBlockTint(pos, BiomeColors.WATER_COLOR_RESOLVER);
     }
 
     private static void registerExtensions(RegisterClientExtensionsEvent event) {
@@ -58,7 +59,11 @@ public final class SaltySeaClient {
             @Override public int getTintColor() { return 0xFF000000 | SaltySeaClientConfig.tint(DEFAULT_WATER); }
             @Override public int getTintColor(FluidStack stack) { return getTintColor(); }
             @Override public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-                return 0xFF000000 | SaltySeaClientConfig.tint(waterColorAt(getter, pos));
+                if (getter == null || pos == null) {
+                    return getTintColor();
+                }
+                // Already blended toward salt by how much salt water is around (SaltBlend), like fresh water.
+                return 0xFF000000 | BiomeColors.getAverageWaterColor(getter, pos);
             }
         }, SaltyFluids.SALT_WATER_TYPE.get());
     }
@@ -73,7 +78,7 @@ public final class SaltySeaClient {
 
     private static void blockColors(RegisterColorHandlersEvent.Block event) {
         // The Evaporation Pan's brine surface.
-        event.register((state, getter, pos, tintIndex) -> tintIndex == 0 ? SaltySeaClientConfig.tint(waterColorAt(getter, pos)) : -1,
+        event.register((state, getter, pos, tintIndex) -> tintIndex == 0 ? SaltySeaClientConfig.tint(rawWaterColorAt(getter, pos)) : -1,
                 SaltyContent.EVAPORATION_PAN.get());
     }
 

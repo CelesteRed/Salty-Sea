@@ -25,10 +25,24 @@
     "compat.BallastVentMixin",
     "compat.DecompressionChamberMixin",
     "compat.SpoilHelperMixin",
-    "compat.FlowingFluidsUtilsMixin"
+    "compat.FlowingFluidsUtilsMixin",
+    "WaterLifeMixin",
+    "compat.TideWaterMixin",
+    "compat.TideSaltwaterConditionMixin",
+    "compat.TideFreshwaterConditionMixin",
+    "compat.HybridAquaticWaterMixin",
+    "compat.AlexsMobsWaterMixin",
+    "compat.AlexsCavesWaterMixin",
+    "compat.CrittersWaterMixin"
   ],
   "client": [
-    "client.CameraMixin"
+    "client.CameraMixin",
+    "client.BiomeColorsMixin",
+    "client.WaterParticleMixin",
+    "client.SodiumLevelSliceMixin",
+    "client.SodiumColorProviderRegistryMixin",
+    "client.AlexsCavesParticleMixin",
+    "client.HybridAquaticParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

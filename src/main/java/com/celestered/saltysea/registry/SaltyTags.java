@@ -18,6 +18,8 @@ public final class SaltyTags {
 
     /** Fluids the Evaporation Pan accepts. */
     public static final TagKey<Fluid> EVAPORABLE = TagKey.create(Registries.FLUID, SaltySea.id("evaporable"));
+    /** Helmets that keep salt water out of your eyes (no blindness while swimming in it). */
+    public static final TagKey<Item> PROTECTS_EYES = TagKey.create(Registries.ITEM, SaltySea.id("protects_eyes"));
     /** {@code c:salt_water}: the common tag desalination recipes take. */
     public static final TagKey<Fluid> C_SALT_WATER = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "salt_water"));
 

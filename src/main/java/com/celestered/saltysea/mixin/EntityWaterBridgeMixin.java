@@ -1,9 +1,14 @@
 package com.celestered.saltysea.mixin;
 
+import com.celestered.saltysea.fluid.WaterBridge;
 import com.celestered.saltysea.registry.SaltyFluids;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,6 +38,13 @@ public abstract class EntityWaterBridgeMixin {
                 && ((Entity) (Object) this).isEyeInFluidType(SaltyFluids.SALT_WATER_TYPE.get())) {
             cir.setReturnValue(true);
         }
+    }
+
+    /** Standing in water ignores the block under it (soul sand, honey); now in salt water too. */
+    @WrapOperation(method = "getBlockSpeedFactor", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean saltysea$saltSpeedLikeWater(BlockState state, Block block, Operation<Boolean> original) {
+        return original.call(state, block) || WaterBridge.block(state, block);
     }
 
     @Inject(method = "getFluidHeight", at = @At("RETURN"), cancellable = true)
