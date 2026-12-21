@@ -18,7 +18,7 @@ public final class ToughAsNailsCompat {
             return;
         }
         int cost = SaltySeaConfig.CURING_THIRST_COST.get();
-        if (cost <= 0 || !Curing.isCured(event.getItem()) || !ThirstHelper.isThirstEnabled()) {
+        if (cost <= 0 || !Curing.isCured(event.getItem()) || !ThirstHelper.isThirstEnabled() || MerlingThirst.exempt(player)) {
             return;
         }
         IThirst thirst = ThirstHelper.getThirst(player);

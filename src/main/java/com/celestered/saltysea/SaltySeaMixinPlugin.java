@@ -24,6 +24,9 @@ public class SaltySeaMixinPlugin implements IMixinConfigPlugin {
             Map.entry("compat.AlexsCavesWaterMixin", "alexscaves"),
             Map.entry("client.AlexsCavesParticleMixin", "alexscaves"),
             Map.entry("compat.CrittersWaterMixin", "crittersandcompanions"),
+            Map.entry("compat.ThirstHandlerMixin", "toughasnails"),
+            Map.entry("compat.ThirstHooksMixin", "toughasnails"),
+            Map.entry("client.ThirstOverlayMixin", "toughasnails"),
             Map.entry("client.SodiumLevelSliceMixin", "sodium"),
             Map.entry("client.SodiumColorProviderRegistryMixin", "sodium"));
 

@@ -79,6 +79,7 @@ All need permission level 2 and work in the dimension you run them in (`/execute
 | `[fluid]` | `sourceConversion` (default off), `freshToSaltNeighbours` (3), `lavaMode`, `concreteHardens` |
 | `[machines]` | `blockWaterWheels`, `saltyWaterloggedPickup`, `deepSeasCompat` |
 | `[swimming]` | `airLossMultiplier` (2.0), `damagePerSecond` (0 = off), `blindness` (on), `merlingsAffected` (off), `merlingOrigins` |
+| `[merlings]` | `noThirst` (on): with Tough As Nails, Merlings have no thirst bar and never need to drink |
 | `[pan]` | speed, salt per bucket, heat multiplier, sky and rain rules |
 | `[curing]` | saturation and spoil-time multipliers, thirst cost |
 | `[deep]` | `deepSaltY` (0), `deepSaltDimensions`, `runtime` |
@@ -92,6 +93,7 @@ Tags and recipes are datapack-editable: `#saltysea:salty` (ocean biomes), `#salt
 
 - **Flowing Fluids:** manages salt water like water (finite, evaporates, rain refills). Salt water never refills itself.
 - **Origins:** Merlings get all their water powers in salt water; Blazeborn take water damage in it.
+- **Tough As Nails:** with `[merlings] noThirst` on (the default), Merlings have no thirst: the thirst bar is hidden, they never get thirsty, and eating salt-cured food doesn't cost them thirst. Their hunger works as normal. Install the mod on the server and every client, since the bar is hidden on the client. Anyone who stops being a Merling (for example by re-rolling their origin) starts again with a full thirst bar.
 - **Tide:** fishing works in salt water. What bites follows the water your bobber is in: salt water gives Tide's saltwater fish and fresh water its freshwater fish, whatever the biome (so a trench gives sea fish and an island pond lake fish). Tide fish spawn in salt water.
 - **Sodium:** salt water gets Sodium's smooth per-vertex water colours, blended with fresh water where they meet.
 - **Create Deep Seas:** ballast vents and decompression chambers in salt water give salt water, and water drained from ballast tanks is salt water.

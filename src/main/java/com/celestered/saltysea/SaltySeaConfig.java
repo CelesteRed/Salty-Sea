@@ -40,6 +40,8 @@ public final class SaltySeaConfig {
     public static final ModConfigSpec.BooleanValue SWIM_BLINDNESS;
     public static final ModConfigSpec.BooleanValue SWIM_MERLINGS_AFFECTED;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SWIM_MERLING_ORIGINS;
+    // [merlings]
+    public static final ModConfigSpec.BooleanValue MERLINGS_NO_THIRST;
     // [pan]
     public static final ModConfigSpec.IntValue PAN_TICKS_PER_BUCKET;
     public static final ModConfigSpec.IntValue PAN_SALT_PER_BUCKET;
@@ -115,6 +117,12 @@ public final class SaltySeaConfig {
                 .define("merlingsAffected", false);
         SWIM_MERLING_ORIGINS = b.comment("Origins that count as Merlings for merlingsAffected.")
                 .defineListAllowEmpty("merlingOrigins", List.of("origins:merling"), () -> "origins:merling", SaltySeaConfig::isId);
+        b.pop();
+
+        b.comment("Merlings (Origins), using the origins listed in swimming.merlingOrigins.").push("merlings");
+        MERLINGS_NO_THIRST = b.comment("With Tough As Nails installed: Merlings have no thirst bar and never need to drink, only hunger.",
+                        "Set this on the server and on every client (the bar is hidden on the client).")
+                .define("noThirst", true);
         b.pop();
 
         b.comment("Evaporation Pan: early-game salt from salt water, no fresh water.").push("pan");

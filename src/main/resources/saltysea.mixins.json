@@ -33,7 +33,9 @@
     "compat.HybridAquaticWaterMixin",
     "compat.AlexsMobsWaterMixin",
     "compat.AlexsCavesWaterMixin",
-    "compat.CrittersWaterMixin"
+    "compat.CrittersWaterMixin",
+    "compat.ThirstHandlerMixin",
+    "compat.ThirstHooksMixin"
   ],
   "client": [
     "client.CameraMixin",
@@ -42,7 +44,8 @@
     "client.SodiumLevelSliceMixin",
     "client.SodiumColorProviderRegistryMixin",
     "client.AlexsCavesParticleMixin",
-    "client.HybridAquaticParticleMixin"
+    "client.HybridAquaticParticleMixin",
+    "client.ThirstOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
