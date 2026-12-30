@@ -28,6 +28,8 @@ public final class SaltySeaConfig {
     public static final ModConfigSpec.IntValue FRESH_TO_SALT_NEIGHBOURS;
     public static final ModConfigSpec.EnumValue<LavaMode> LAVA_MODE;
     public static final ModConfigSpec.BooleanValue CONCRETE_HARDENS;
+    // [plants]
+    public static final ModConfigSpec.BooleanValue KELP_GROWS;
     // [machines]
     public static final ModConfigSpec.BooleanValue BLOCK_WATER_WHEELS;
     public static final ModConfigSpec.BooleanValue SALTY_WATERLOGGED_PICKUP;
@@ -88,6 +90,12 @@ public final class SaltySeaConfig {
                 .defineEnum("lavaMode", LavaMode.OBSIDIAN_EVAPORATE);
         CONCRETE_HARDENS = b.comment("Concrete powder hardens in salt water.")
                 .define("concreteHardens", false);
+        b.pop();
+
+        b.comment("Sea plants.").push("plants");
+        KELP_GROWS = b.comment("Kelp grows in salt water, by itself and with bone meal (vanilla kelp, Hybrid Aquatic's bull kelp, delesseria and sargassum).",
+                        "Off: you can still place it there, block by block. Kelp in fresh water always grows.")
+                .define("kelpGrows", false);
         b.pop();
 
         b.comment("Create and other machines.").push("machines");

@@ -15,6 +15,7 @@ public class SaltySeaMixinPlugin implements IMixinConfigPlugin {
             Map.entry("compat.BallastVentMixin", "create_submarine"),
             Map.entry("compat.DecompressionChamberMixin", "create_submarine"),
             Map.entry("compat.FlowingFluidsUtilsMixin", "flowing_fluids"),
+            Map.entry("compat.BlueMapBlockStateMixin", "bluemap"),
             Map.entry("compat.TideWaterMixin", "tide"),
             Map.entry("compat.TideSaltwaterConditionMixin", "tide"),
             Map.entry("compat.TideFreshwaterConditionMixin", "tide"),

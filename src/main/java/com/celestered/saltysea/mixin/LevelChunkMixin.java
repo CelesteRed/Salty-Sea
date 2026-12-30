@@ -12,7 +12,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Keeps salt water salt when blocks change (see {@link SaltLogging#onSetBlock}). Server side only. */
+/**
+ * Keeps salt water salt when code writes to the chunk directly instead of through {@code Level.setBlock}
+ * ({@link LevelMixin}). Server side only.
+ */
 @Mixin(LevelChunk.class)
 public abstract class LevelChunkMixin {
     @Shadow @Final Level level;

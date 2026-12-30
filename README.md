@@ -29,7 +29,9 @@ Requires **NeoForge 21.1** and **Create 6.0**. Install it on both the server and
 
 **It never freezes.** Frozen oceans keep the ice they generated with, but no new ice forms on salt water.
 
-**Salt water waterlogs blocks like water does.** Everything that can hold water (stairs, slabs, fences, coral, sea pickles, kelp, seagrass, bubble columns, and any modded waterloggable block) can hold salt water instead. Kelp, seagrass and coral in the sea hold salt water. A salt water bucket waterlogs a slab with salt water, bucketing it gives salt water back, breaking it leaves salt water, and kelp grows on in salt water. Coral lives in salt water. Under the hood, each such block gets one more block state property, `salty`.
+**Salt water waterlogs blocks like water does.** Everything that can hold water (stairs, slabs, fences, coral, sea pickles, kelp, seagrass, bubble columns, and any modded waterloggable block) can hold salt water instead. Kelp, seagrass and coral in the sea hold salt water. A salt water bucket waterlogs a slab with salt water, bucketing it gives salt water back, and breaking it leaves salt water. Coral lives in salt water. Under the hood, each such block gets one more block state property, `salty`.
+
+**Kelp doesn't grow in salt water.** You can place it there block by block (vanilla kelp and Hybrid Aquatic's bull kelp, delesseria and sargassum), and kelp that generated in the sea stays, but it only grows, by itself or with bone meal, in fresh water. Set `[plants] kelpGrows` to `true` to let it grow in the sea.
 
 **Fresh water mixing into the sea turns salty** (when at least 3 of its 6 neighbours are salt water).
 
@@ -77,6 +79,7 @@ All need permission level 2 and work in the dimension you run them in (`/execute
 |---|---|
 | `[worldgen]` | `freshZones = ["x,z,radius", ...]` circles that always stay fresh (e.g. a spawn lake); `dimensions`; `floodFillCoast` |
 | `[fluid]` | `sourceConversion` (default off), `freshToSaltNeighbours` (3), `lavaMode`, `concreteHardens` |
+| `[plants]` | `kelpGrows` (off): kelp grows in salt water |
 | `[machines]` | `blockWaterWheels`, `saltyWaterloggedPickup`, `deepSeasCompat` |
 | `[swimming]` | `airLossMultiplier` (2.0), `damagePerSecond` (0 = off), `blindness` (on), `merlingsAffected` (off), `merlingOrigins` |
 | `[merlings]` | `noThirst` (on): with Tough As Nails, Merlings have no thirst bar and never need to drink |
@@ -96,6 +99,7 @@ Tags and recipes are datapack-editable: `#saltysea:salty` (ocean biomes), `#salt
 - **Tough As Nails:** with `[merlings] noThirst` on (the default), Merlings have no thirst: the thirst bar is hidden, they never get thirsty, and eating salt-cured food doesn't cost them thirst. Their hunger works as normal. Install the mod on the server and every client, since the bar is hidden on the client. Anyone who stops being a Merling (for example by re-rolling their origin) starts again with a full thirst bar.
 - **Tide:** fishing works in salt water. What bites follows the water your bobber is in: salt water gives Tide's saltwater fish and fresh water its freshwater fish, whatever the biome (so a trench gives sea fish and an island pond lake fish). Tide fish spawn in salt water.
 - **Sodium:** salt water gets Sodium's smooth per-vertex water colours, blended with fresh water where they meet.
+- **BlueMap:** salt water, and blocks and plants holding it, look like normal water on the map. Maps rendered with an older version need a re-render (`/bluemap force-update <map>`).
 - **Create Deep Seas:** ballast vents and decompression chambers in salt water give salt water, and water drained from ballast tanks is salt water.
 - **Shaders (Iris):** salt water is a different block, so some shader packs draw it without their water effects.
 

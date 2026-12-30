@@ -3,6 +3,7 @@ package com.celestered.saltysea.fluid;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BubbleColumnBlock;
@@ -94,8 +95,9 @@ public final class SaltLogging {
     }
 
     /**
-     * Every block change on the server ({@code LevelChunk.setBlockState}) passes through here, so salt water
-     * stays salt water whatever code changes the block:
+     * Every block change on the server ({@code Level.setBlock}, and {@code LevelChunk.setBlockState} for code that
+     * writes to the chunk itself) passes through here, and so do the client's guesses for blocks the player places,
+     * so salt water stays salt water whatever code changes the block:
      * <ul>
      *   <li>a block that no longer holds water forgets that it was salty;</li>
      *   <li>a block that holds water and takes the place of salt water (kelp growing, a stair turning, a
@@ -106,6 +108,15 @@ public final class SaltLogging {
      *       bubble column ending) is salt water.</li>
      * </ul>
      */
+    public static BlockState onSetBlock(Level level, BlockPos pos, BlockState state) {
+        return couldTurnSalty(state) ? onSetBlock(level.getChunkAt(pos), pos, state) : state;
+    }
+
+    /** Nearly every block change stops here, without a chunk lookup. */
+    private static boolean couldTurnSalty(BlockState state) {
+        return canHoldSalt(state) || state.getBlock() == Blocks.WATER;
+    }
+
     public static BlockState onSetBlock(LevelChunk chunk, BlockPos pos, BlockState state) {
         SaltyStateAccess access = (SaltyStateAccess) state;
         if (access.saltysea$canHoldSalt()) {

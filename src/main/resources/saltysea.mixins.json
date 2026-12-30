@@ -11,7 +11,9 @@
     "DoublePlantBlockMixin",
     "EntityWaterBridgeMixin",
     "FlowingFluidMixin",
+    "GrowingPlantMixin",
     "LevelChunkMixin",
+    "LevelMixin",
     "OceanLifeMixin",
     "ServerLevelMixin",
     "SpawnPlacementsMixin",
@@ -35,10 +37,12 @@
     "compat.AlexsCavesWaterMixin",
     "compat.CrittersWaterMixin",
     "compat.ThirstHandlerMixin",
-    "compat.ThirstHooksMixin"
+    "compat.ThirstHooksMixin",
+    "compat.BlueMapBlockStateMixin"
   ],
   "client": [
     "client.CameraMixin",
+    "client.ClientLevelMixin",
     "client.BiomeColorsMixin",
     "client.WaterParticleMixin",
     "client.SodiumLevelSliceMixin",

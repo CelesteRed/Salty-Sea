@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Hybrid Aquatic in salt water: the spawn rules of its fish, squid, octopuses, crabs and minibosses
- * ({@code isWaterAt}), its sea plants, clams, mussels, vents, buoys and bubble columns surviving and growing,
- * and its AI goals. Its freshwater floating plants (jungle lily pad, water hyacinth, water lettuce, cattails)
- * stay fresh-water-only, like vanilla lily pads.
+ * ({@code isWaterAt}), its sea plants, clams, mussels, vents, buoys and bubble columns surviving and growing
+ * (except its kelps, which don't grow: {@code GrowingPlantMixin}), and its AI goals. Its freshwater floating
+ * plants (jungle lily pad, water hyacinth, water lettuce, cattails) stay fresh-water-only, like vanilla lily pads.
  */
 @Pseudo
 @Mixin(targets = {
